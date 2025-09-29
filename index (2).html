@@ -1,0 +1,193 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Gentle Giant AI - Login</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    
+    <!-- Firebase SDK -->
+    <script type="module">
+        import { initializeApp } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-app.js";
+        import { getAuth, createUserWithEmailAndPassword, signInWithEmailAndPassword, signInWithPopup, GoogleAuthProvider, onAuthStateChanged, updateProfile } from "https://www.gstatic.com/firebasejs/12.3.0/firebase-auth.js";
+        
+        // Your web app's Firebase configuration
+        const firebaseConfig = {
+            apiKey: "AIzaSyA7wzTCrRs4570B9kb2i328av2sDvoyKbA",
+            authDomain: "luna-ai-c6448.firebaseapp.com",
+            projectId: "luna-ai-c6448",
+            storageBucket: "luna-ai-c6448.firebasestorage.app",
+            messagingSenderId: "658743954263",
+            appId: "1:658743954263:web:22508eb9a5e26a4daf4c12",
+            measurementId: "G-1BVSR2THQR"
+        };
+        
+        // Initialize Firebase
+        const app = initializeApp(firebaseConfig);
+        const auth = getAuth(app);
+        
+        // Make auth available globally
+        window.firebaseAuth = auth;
+        window.firebaseApp = app;
+    </script>
+    
+    <style>
+        /* Your existing CSS remains unchanged */
+    </style>
+</head>
+
+<body>
+    <div class="container">
+        <div class="header">
+            <div class="logo-container">
+                <img src="https://files.catbox.moe/4a4ek3.jpg" alt="Gentle Giant AI Logo" class="logo">
+                <div class="logo-text">Gentle Giant AI</div>
+            </div>
+            <div class="tagline">Your intelligent assistant for text, image, and video generation</div>
+            <div class="creator">Created by Phister Appiah Okubi (Gentle Giant)</div>
+        </div>
+        
+        <div class="content">
+            <div class="left-panel">
+                <!-- Your existing left-panel content remains unchanged -->
+            </div>
+            
+            <div class="right-panel">
+                <div class="form-container">
+                    <div class="alert alert-error" id="error-alert"></div>
+                    <div class="alert alert-success" id="success-alert"></div>
+                    
+                    <div class="form-toggle">
+                        <div class="toggle-btn active" id="login-toggle">Login</div>
+                        <div class="toggle-btn" id="signup-toggle">Sign Up</div>
+                    </div>
+                    
+                    <form id="login-form" class="active">
+                        <div class="input-group">
+                            <input type="email" id="login-email" placeholder="Email" required>
+                        </div>
+                        <div class="input-group">
+                            <input type="password" id="login-password" placeholder="Password" required>
+                        </div>
+                        <button type="submit" class="btn" id="login-btn">Login</button>
+                        <button type="button" class="btn google-btn" id="google-login-btn">
+                            <i class="fab fa-google"></i> Continue with Google
+                        </button>
+                    </form>
+                    
+                    <form id="signup-form">
+                        <div class="input-group">
+                            <input type="text" id="signup-name" placeholder="Full Name" required>
+                        </div>
+                        <div class="input-group">
+                            <input type="email" id="signup-email" placeholder="Email" required>
+                        </div>
+                        <div class="input-group">
+                            <input type="password" id="signup-password" placeholder="Password" required>
+                        </div>
+                        <div class="input-group">
+                            <input type="password" id="signup-confirm" placeholder="Confirm Password" required>
+                        </div>
+                        <button type="submit" class="btn" id="signup-btn">Sign Up</button>
+                        <button type="button" class="btn google-btn" id="google-signup-btn">
+                            <i class="fab fa-google"></i> Continue with Google
+                        </button>
+                    </form>
+                </div>
+            </div>
+        </div>
+        
+        <div class="footer">
+            <p>© 2025 Gentle Giant AI. Made and trained by cobbyshoe</p>
+            <p>Contact: +233265308706 | Email: cobbyshoe@gmail.com </p>
+        </div>
+    </div>
+    
+    <script type="module">
+        // Firebase authentication and form handling
+        
+        const auth = getAuth();
+        
+        const loginToggle = document.getElementById('login-toggle');
+        const signupToggle = document.getElementById('signup-toggle');
+        const loginForm = document.getElementById('login-form');
+        const signupForm = document.getElementById('signup-form');
+        const errorAlert = document.getElementById('error-alert');
+        const successAlert = document.getElementById('success-alert');
+        
+        // Form Toggle
+        loginToggle.addEventListener('click', () => toggleForms('login'));
+        signupToggle.addEventListener('click', () => toggleForms('signup'));
+        
+        function toggleForms(formType) {
+            if (formType === 'login') {
+                loginToggle.classList.add('active');
+                signupToggle.classList.remove('active');
+                loginForm.classList.add('active');
+                signupForm.classList.remove('active');
+            } else {
+                signupToggle.classList.add('active');
+                loginToggle.classList.remove('active');
+                signupForm.classList.add('active');
+                loginForm.classList.remove('active');
+            }
+            hideAlerts();
+        }
+        
+        // Show Alert
+        function showAlert(message, type) {
+            hideAlerts();
+            const alert = type === 'error' ? errorAlert : successAlert;
+            alert.textContent = message;
+            alert.style.display = 'block';
+            setTimeout(hideAlerts, 5000);
+        }
+        
+        function hideAlerts() {
+            errorAlert.style.display = 'none';
+            successAlert.style.display = 'none';
+        }
+        
+        // Email/Password Sign Up
+        document.getElementById('signup-form').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            const name = document.getElementById('signup-name').value;
+            const email = document.getElementById('signup-email').value;
+            const password = document.getElementById('signup-password').value;
+            const confirmPassword = document.getElementById('signup-confirm').value;
+            
+            if (password !== confirmPassword) {
+                showAlert('Passwords do not match', 'error');
+                return;
+            }
+            
+            if (password.length < 6) {
+                showAlert('Password must be at least 6 characters', 'error');
+                return;
+            }
+            
+            const btn = document.getElementById('signup-btn');
+            btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Creating Account...';
+            btn.disabled = true;
+            
+            try {
+                const userCredential = await createUserWithEmailAndPassword(auth, email, password);
+                await updateProfile(userCredential.user, { displayName: name });
+                showAlert('Account created successfully!', 'success');
+                setTimeout(() => window.location.href = 'chat.html', 2000);
+            } catch (error) {
+                showAlert(error.message, 'error');
+                btn.innerHTML = 'Sign Up';
+                btn.disabled = false;
+            }
+        });
+        
+        // Email/Password Login
+        document.getElementById('login-form').addEventListener('submit', async (e) => {
+                        e.preventDefault();
+                        const email = document.getElementById('login-email').value;
+                        const password = document.getElementById('login-password').value;
+                        
+                        const btn = document.getElementBy
+© cobbyshoe
